@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><script src="loader.js"></script><title>images</title>
+<style>
+body{font:14px sans-serif;display:grid;grid-template-columns:repeat(4,160px);gap:16px;padding:16px}
+.t{width:160px;height:100px;display:block;background-size:cover}
+#cssbg{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23457b9d%22/%3E%3C/svg%3E")}
+#nest{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%236a994e%22/%3E%3C/svg%3E");position:relative}
+#nest img{position:absolute;right:0;bottom:0;width:60px;height:50px}
+#texture{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%239a8c98%22/%3E%3C/svg%3E");width:160px;font-size:9px;overflow:hidden;height:100px}
+</style></head><body>
+<img id="img" class="t" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23e63946%22/%3E%3C/svg%3E">
+<picture id="pic"><img id="picimg" class="t" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%232a9d8f%22/%3E%3C/svg%3E"></picture>
+<canvas id="cv" class="t" width="160" height="100"></canvas>
+<div id="cssbg" class="t"></div>
+<div id="inline" class="t" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%238338ec%22/%3E%3C/svg%3E')"></div>
+<div id="lazy" class="t"></div>
+<div id="nest" class="t"><img id="nestimg" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23bc4749%22/%3E%3C/svg%3E"></div>
+<div id="texture">Long article text sitting on a textured background. Long article text sitting on a textured background. Long article text sitting on a textured background. Long article text sitting on a textured background. Long article text sitting on a textured background. Long article text sitting on a textured background. </div>
+<p id="txt" style="grid-column:1/-1">Plain text should be light on dark.</p>
+<script>
+const c=document.getElementById('cv').getContext('2d');c.fillStyle='#f4a261';c.fillRect(0,0,160,100);
+setTimeout(()=>{document.getElementById('lazy').style.backgroundImage='url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23e9c46a%22/%3E%3C/svg%3E")'},500);
+</script>
+</body></html>

@@ -1,0 +1,20 @@
+{
+  "name": "smart-dark-mode",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Tampermonkey userscript that turns light pages dark and leaves dark pages alone.",
+  "license": "MIT",
+  "author": "Daniel Danilov",
+  "repository": "github:danieldanilov/smart-dark-mode",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint --no-eslintrc -c .eslintrc.json smart-dark-mode.user.js",
+    "test": "npm run lint && node tests/run.mjs",
+    "test:original": "node tests/run.mjs --original"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.1",
+    "eslint-plugin-userscripts": "^0.5.6",
+    "playwright-core": "^1.49.0"
+  }
+}
