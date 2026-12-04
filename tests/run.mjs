@@ -90,6 +90,15 @@ await page.waitForTimeout(1000);
 const { below } = await pixels(await page.screenshot(), { below: [400, 850] });
 report(luminance(below) < 0.2, 'light-plain: empty area below the content is dark', `rgb(${below})`);
 
+// ---- 2b. "Always dark" is dark before anything can paint ---------------------------
+// (Not for the original script, which has no per-site modes.)
+if (!ORIGINAL) {
+  await page.goto(BASE + 'always-dark-early.html');
+  await page.waitForTimeout(300);
+  const early = await page.evaluate(() => window.earlyDark);
+  report(early === true, 'always-dark-early: dark before <body> exists', early ? 'filter set at document-start' : 'not dark yet at document-start');
+}
+
 // ---- 3. Images keep their real colours ------------------------------------------
 await page.goto(BASE + 'images.html?v=none');
 await page.waitForTimeout(1000);

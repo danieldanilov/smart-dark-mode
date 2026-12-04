@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Smart dark mode
 // @namespace    https://github.com/danieldanilov/smart-dark-mode
-// @version      1.0.0
+// @version      1.1.0
 // @description  Inverts light pages into dark mode and leaves pages that are already dark alone. Per-site override in the Tampermonkey menu.
 // @author       Daniel Danilov
 // @license      MIT
@@ -197,7 +197,18 @@
 
   // First run just before first paint: render-blocking CSS is loaded by then, so
   // dark pages never flash white and light pages never flash light.
-  requestAnimationFrame(function first() { document.body ? apply() : requestAnimationFrame(first); });
+  // "Always dark" needs no measuring, so it starts dark before anything can paint
+  // (WebKit can paint once before the first animation frame). A script that starts
+  // late, with the page already there, applies at once instead of waiting a frame.
+  if (getMode() === 'on') {
+    // Until apply() measures the real fill, assume the usual white canvas (a site's own <html> background still wins).
+    fillStyle.textContent = `@media screen { :where(html[${ON}]) { background-color: #fff; } }`;
+    ensureStyles();
+    want = true;
+    root.setAttribute(ON, '');
+  }
+  if (document.body) apply();
+  else requestAnimationFrame(function first() { document.body ? apply() : requestAnimationFrame(first); });
   document.addEventListener('DOMContentLoaded', schedule);
   addEventListener('load', () => { schedule(); setTimeout(schedule, 1000); setTimeout(schedule, 3000); });
 

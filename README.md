@@ -12,6 +12,9 @@ It started from Michael Wang's one-line [Dark mode](https://greasyfork.org/scrip
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/) for your browser.
 2. Open [smart-dark-mode.user.js](https://raw.githubusercontent.com/danieldanilov/smart-dark-mode/main/smart-dark-mode.user.js). Tampermonkey shows an install page; click **Install**.
+3. In Chrome and other Chromium browsers, open Tampermonkey's Dashboard, go to **Settings**, set **Config mode** to **Advanced**, and under **Security** set **Content Script API** to **UserScripts API Dynamic**.
+
+Step 3 is what stops the white flash when you click between pages. In Tampermonkey's default mode, the script isn't injected with the page: Tampermonkey fetches it from its background worker after the page starts loading, so on a fast site the browser paints the page white before the script gets to run ([Tampermonkey's docs](https://www.tampermonkey.net/documentation.php?locale=en&q=content_script_api) say that mode has no real `document-start`). The Dynamic mode injects the script itself, before anything paints.
 
 Tampermonkey checks this repo for new versions, so you get fixes automatically. If you'd rather keep your own edits, set `@downloadURL` and `@updateURL` to `none` in the script's header, and it stops checking.
 
@@ -34,7 +37,7 @@ The choice is saved per site, and it applies right away in every open tab.
 | Site that switches theme after loading, or an app that renders late | Stays inverted | Watches for theme changes and new content, then checks again |
 | Popup with a dark see-through backdrop | n/a | The backdrop is ignored, so opening a popup doesn't switch dark mode off |
 | Images | Contrast washed out; an `<img>` inside `<picture>` gets flipped twice; CSS background images stay as negatives | Exact inverse filter on images, video and canvas, plus background images (lazy-loaded ones too), with nothing flipped twice |
-| White flash on load | Yes | Decides right before the first paint |
+| White flash on load | Yes | Decides right before the first paint, and **Always dark** sites start dark before anything paints (needs install step 3) |
 | Fullscreen video | Can show inverted | Switches off while fullscreen |
 | Printing | Prints inverted | Screen only |
 | Per-site control | None | Auto, Always dark or Never, from the Tampermonkey menu |

@@ -1,0 +1,7 @@
+<!doctype html><html><head><script>localStorage.setItem('gm:mode:' + location.hostname, JSON.stringify('on'));</script><script src="loader.js"></script>
+<script>
+  // Runs right after the dark mode script, before <body> exists: on an "Always dark" site the page must already be dark here.
+  window.earlyDark = !document.body && getComputedStyle(document.documentElement).filter !== 'none';
+  localStorage.removeItem('gm:mode:' + location.hostname);
+</script><title>always-dark-early</title></head>
+<body><h1>Heading</h1><p>Some body text.</p></body></html>
