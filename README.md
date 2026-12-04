@@ -37,6 +37,8 @@ The choice is saved per site, and it applies right away in every open tab.
 | Site that switches theme after loading, or an app that renders late | Stays inverted | Watches for theme changes and new content, then checks again |
 | Popup with a dark see-through backdrop | n/a | The backdrop is ignored, so opening a popup doesn't switch dark mode off |
 | Images | Contrast washed out; an `<img>` inside `<picture>` gets flipped twice; CSS background images stay as negatives | Exact inverse filter on images, video and canvas, plus background images (lazy-loaded ones too), with nothing flipped twice |
+| Artwork layer with the headline on top (a hero picture in its own div) | Fine, only because it never flips background images back (which leaves photos set that way as negatives) | A picture with text drawn over it stays inverted, so the text stays readable, even when the text sits in a different element |
+| Section that's dark by design on a light page (a dark band, footer or wide code block) | Turns light | Keeps its own dark look |
 | White flash on load | Yes | Decides right before the first paint, and **Always dark** sites start dark before anything paints (needs install step 3) |
 | Fullscreen video | Can show inverted | Switches off while fullscreen |
 | Printing | Prints inverted | Screen only |
@@ -68,7 +70,7 @@ A filter on the whole page can't reach these, so use **Never** on the site:
 
 1. **Detect.** Just before the first paint, it reads the background colour actually painted at five points of the screen, skipping images and see-through layers, and takes a majority vote. When nothing on the page sets a background, it works out what the browser paints by default (`color-scheme` included).
 2. **Invert.** On a light page it sets `invert(1) hue-rotate(180deg) contrast(0.8)` on `<html>` and paints the page's background colour first, since the filter doesn't reach the browser's own canvas.
-3. **Flip media back.** Images, video, canvas, iframes and elements with a picture as their CSS background get the exact inverse filter, contrast first. Anything already inside a flipped element is skipped.
+3. **Flip media back.** Images, video, canvas, iframes and elements with a picture as their CSS background get the exact inverse filter, contrast first. Anything already inside a flipped element is skipped. A background picture with text drawn over it is left inverted, because there it's a backdrop: that's text inside the element, or, for a layer positioned on its own, text from any element that sits over its box. Large sections painted dark on purpose (at least half the screen wide and 120px tall, solid colour or gradient) get flipped back too, so they keep their own look.
 4. **Keep watching.** Theme attributes on `<html>` and `<body>`, content mounting in the first seconds, client-side navigation, the system's dark mode setting and fullscreen all trigger a fresh check.
 
 ## Tests

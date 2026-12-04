@@ -75,7 +75,7 @@ const delta = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
 
 // ---- 1. Dark or light: each page says what it expects in <meta name="expect"> ----
 const PAGES = ['light-plain', 'dark-body', 'dark-wrapper', 'dark-oklch', 'dark-colorscheme',
-  'light-modal', 'light-hero', 'late-dark', 'spa-dark'];
+  'light-modal', 'light-hero', 'late-dark', 'spa-dark', 'backdrop', 'dark-band'];
 for (const name of PAGES) {
   await page.goto(BASE + name + '.html' + Q);
   await page.waitForTimeout(1500); // late-dark and spa-dark change 400 to 500 ms after load
@@ -97,6 +97,34 @@ if (!ORIGINAL) {
   await page.waitForTimeout(300);
   const early = await page.evaluate(() => window.earlyDark);
   report(early === true, 'always-dark-early: dark before <body> exists', early ? 'filter set at document-start' : 'not dark yet at document-start');
+}
+
+// ---- 2c. A picture with text drawn over it stays dark; one with nothing over it keeps its colours ----
+{
+  const spots = { art: [700, 380], photo: [400, 560], layer: [400, 560] };
+  await page.goto(BASE + 'backdrop.html?v=none');
+  await page.waitForTimeout(500);
+  const plain = await pixels(await page.screenshot(), spots);
+  await page.goto(BASE + 'backdrop.html' + Q);
+  await page.waitForTimeout(1000);
+  const seen = await pixels(await page.screenshot(), spots);
+  report(luminance(seen.art) < 0.3, 'backdrop: artwork layer behind a sibling headline stays dark', `rgb(${seen.art})`);
+  if (!ORIGINAL) {
+    report(delta(seen.layer, plain.layer) <= 8, 'backdrop: picture layer with nothing over it keeps its colour', `rgb(${seen.layer}) vs rgb(${plain.layer})`);
+  }
+}
+
+// ---- 2d. A section that is dark by design stays dark on an inverted page ----
+if (!ORIGINAL) {
+  await page.goto(BASE + 'dark-band.html');
+  await page.waitForTimeout(1000);
+  const spots = await page.evaluate(() => {
+    const b = document.getElementById('band').getBoundingClientRect(), t = document.getElementById('btn').getBoundingClientRect();
+    return { band: [Math.round(b.right - 20), Math.round(b.top + 40)], btn: [Math.round(t.left + 4), Math.round(t.top + 4)] };
+  });
+  const seen = await pixels(await page.screenshot(), spots);
+  report(luminance(seen.band) < 0.3, 'dark-band: a section that is dark by design stays dark', `rgb(${seen.band})`);
+  report(luminance(seen.btn) > 0.5, 'dark-band: a small dark element still flips with the page', `rgb(${seen.btn})`);
 }
 
 // ---- 3. Images keep their real colours ------------------------------------------

@@ -1,0 +1,17 @@
+<!doctype html><html><head><script src="loader.js"></script><meta name="expect" content="inverted"><title>backdrop</title>
+<style>
+  body{margin:0;font:18px sans-serif;color:#111}
+  /* A hero whose artwork is its own layer, with the headline in a sibling on top (nekuda.ai's shape) */
+  #hero{position:relative;height:420px;overflow:hidden}
+  #art{position:absolute;inset:0;background-size:cover;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23e8edf5%22/%3E%3C/svg%3E")}
+  #copy{position:relative;padding:60px 40px;max-width:520px}
+  #copy h1{font-size:44px;margin:0 0 16px}
+  /* A picture with nothing drawn over it: a photo, it keeps its colours */
+  #photo{position:relative;height:200px;margin:40px;background-size:cover;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23e76f51%22/%3E%3C/svg%3E")}
+  #photo-layer{position:absolute;inset:0;background-size:cover;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%232a9d8f%22/%3E%3C/svg%3E")}
+</style></head>
+<body>
+<section id="hero"><div id="art"></div><div id="copy"><h1>Make every visit count</h1><p>Some text drawn over the artwork layer, which sits in a sibling element below it. It has to stay readable.</p></div></section>
+<div id="photo"><div id="photo-layer"></div></div>
+<p>Text below the pictures.</p>
+</body></html>

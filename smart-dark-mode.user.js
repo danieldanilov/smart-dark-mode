@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Smart dark mode
 // @namespace    https://github.com/danieldanilov/smart-dark-mode
-// @version      1.1.0
+// @version      1.2.0
 // @description  Inverts light pages into dark mode and leaves pages that are already dark alone. Per-site override in the Tampermonkey menu.
 // @author       Daniel Danilov
 // @license      MIT
@@ -40,6 +40,7 @@
 
   const ON = 'data-smart-dark';
   const BGIMG = 'data-smart-dark-img'; // set on elements whose CSS background is a picture
+  const KEEP = 'data-smart-dark-keep'; // set on large sections that are dark by design
   const KEY = 'mode:' + location.hostname;
   const MODES = { auto: 'Auto (detect)', on: 'Always dark', off: 'Never' };
   const hasGM = typeof GM_getValue === 'function';
@@ -49,11 +50,12 @@
   // Media gets the exact inverse of the page filter (contrast first), so photos keep
   // their real colours and contrast. Anything inside an element that is already flipped back
   // (<img> in <picture>, an <img> on a background-image banner) is skipped, or it would flip twice.
+  // Sections that are dark by design get the same flip back, so a light page's dark band stays dark.
   const HUE = KEEP_HUES ? ' hue-rotate(180deg)' : '';
   const mainCss = `
     @media screen {
       html[${ON}] { filter: invert(1)${HUE} contrast(${CONTRAST}) !important; }
-      html[${ON}] :is(img, picture, video, canvas, iframe, frame, embed, object, [${BGIMG}]):not(:is(picture, video, object, [${BGIMG}]) *) {
+      html[${ON}] :is(img, picture, video, canvas, iframe, frame, embed, object, [${BGIMG}], [${KEEP}]):not(:is(picture, video, object, [${BGIMG}], [${KEEP}]) *) {
         filter: contrast(${1 / CONTRAST}) invert(1)${HUE} !important;
       }
     }`;
@@ -154,12 +156,64 @@
 
   // ---- CSS background images ------------------------------------------------
   // <img> is easy to match with CSS; a photo set as background-image isn't, so find those.
-  // Elements holding a lot of text are left inverted: there the image is a texture behind
-  // content, and un-inverting would bring back a light section.
+  // Images with text on top are left inverted: there the image is a backdrop behind content,
+  // and un-inverting would bring back a light section under light text.
   let scannedOnce = false;
+  // A layer (absolute or fixed) can sit under text that lives elsewhere in the DOM, like a hero
+  // artwork div with the headline in a sibling. Counts the visible text drawn over its box.
+  function textOver(el, cs) {
+    if (cs.position !== 'absolute' && cs.position !== 'fixed') return false;
+    const box = el.getBoundingClientRect();
+    if (box.width * box.height < 60000) return false; // icons, avatars, thumbnails
+    const scope = cs.position === 'fixed' ? document.body : el.parentElement;
+    if (!scope) return false;
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    let chars = 0, seen = 0;
+    for (let n = walker.nextNode(); n && seen < 400; n = walker.nextNode()) {
+      const text = n.data.trim();
+      if (text.length < 2 || el.contains(n)) continue;
+      seen++;
+      range.selectNodeContents(n);
+      const r = range.getBoundingClientRect();
+      if (r.width && r.height && r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top) {
+        chars += text.length;
+        if (chars >= 40) return true;
+      }
+    }
+    return false;
+  }
   function checkBackground(el) {
-    if (el.hasAttribute(BGIMG) || el === document.body || SKIP.has(el.tagName) || el instanceof SVGElement) return;
-    if (getComputedStyle(el).backgroundImage.includes('url(') && el.textContent.length < 200) el.setAttribute(BGIMG, '');
+    if (el === document.body || SKIP.has(el.tagName) || el instanceof SVGElement) return;
+    const cs = getComputedStyle(el);
+    checkDark(el, cs);
+    if (el.hasAttribute(BGIMG)) return;
+    if (cs.backgroundImage.includes('url(') && el.textContent.length < 200 && !textOver(el, cs)) el.setAttribute(BGIMG, '');
+  }
+  // A large section painted dark on purpose (a dark band or footer on a light page, a wide code block):
+  // flipped with the page it would come out light, so it is flipped back and keeps its own look.
+  const COLOR_FN = /(?:rgba?|hsla?|oklch|oklab|lch|lab|color)\([^()]*\)/g;
+  function paintedDark(cs) {
+    const img = cs.backgroundImage;
+    if (img !== 'none' && !img.includes('url(')) {
+      const stops = (img.match(COLOR_FN) || []).map(rgba);
+      if (stops.length && stops.every((c) => c.a >= OPAQUE)) {
+        return stops.reduce((s, c) => s + luminance(c), 0) / stops.length < DARK_BELOW;
+      }
+    }
+    const c = rgba(cs.backgroundColor);
+    return c.a >= OPAQUE && luminance(c) < DARK_BELOW;
+  }
+  function checkDark(el, cs) {
+    if (el.hasAttribute(KEEP) || el === document.body || SKIP.has(el.tagName) || el instanceof SVGElement) return;
+    if (!paintedDark(cs)) return;
+    const box = el.getBoundingClientRect();
+    if (box.width >= innerWidth * 0.5 && box.height >= 120) el.setAttribute(KEEP, '');
+  }
+  // Text that arrives after the first scan (late fonts, client-rendered copy) can land on a layer
+  // that was already flipped back.
+  function recheckLayers() {
+    for (const el of document.querySelectorAll(`[${BGIMG}]`)) if (textOver(el, getComputedStyle(el))) el.removeAttribute(BGIMG);
   }
   function markBackgroundImages(scope) {
     if (scope.nodeType !== 1) return;
@@ -232,7 +286,7 @@
     addEventListener('load', () => setTimeout(() => contentObserver.disconnect(), 10000));
     imgObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
     // Stylesheets that arrive late can add background images to elements already scanned.
-    addEventListener('load', () => { if (want) markBackgroundImages(document.body); else scannedOnce = false; });
+    addEventListener('load', () => { if (want) { markBackgroundImages(document.body); recheckLayers(); } else scannedOnce = false; });
   })();
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', schedule);
