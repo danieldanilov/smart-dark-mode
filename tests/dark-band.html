@@ -1,0 +1,14 @@
+<!doctype html><html><head><script src="loader.js"></script><meta name="expect" content="inverted"><title>dark-band</title>
+<style>
+  body{margin:0;font:18px sans-serif;color:#111;background:#fff}
+  section{padding:60px 40px}
+  /* A section that is dark by design on a light page (nekuda.ai's "Backed by"): it should stay dark */
+  #band{background:linear-gradient(#0f172a,#020617);color:#e2e8f0;height:260px}
+  /* A small dark element: a button, it flips with the page like before */
+  #btn{display:inline-block;background:#0f172a;color:#fff;padding:12px 20px}
+</style></head>
+<body>
+<section style="height:560px"><h1>Light page</h1><p>Ordinary light content above the band. <span id="btn">Button</span></p></section>
+<section id="band"><h2>Backed by</h2><p>A dark band the designer put in a light page.</p></section>
+<section><p>More light content below the band.</p></section>
+</body></html>
