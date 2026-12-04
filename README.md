@@ -12,7 +12,7 @@ It started from Michael Wang's one-line [Dark mode](https://greasyfork.org/scrip
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/) for your browser.
 2. Open [smart-dark-mode.user.js](https://raw.githubusercontent.com/danieldanilov/smart-dark-mode/main/smart-dark-mode.user.js). Tampermonkey shows an install page; click **Install**.
-3. In Chrome and other Chromium browsers, open Tampermonkey's Dashboard, go to **Settings**, set **Config mode** to **Advanced**, and under **Security** set **Content Script API** to **UserScripts API Dynamic**.
+3. In Chrome and other Chromium browsers, open Tampermonkey's Dashboard, go to **Settings**, set **Config mode** to **Advanced**, and under **Security** set **Content Script API** to **UserScripts API Dynamic**. Then click that section's **Save** button: without it the change looks done but is thrown away, and the setting is back on the old value next time you open it. Reload the settings page to check it stuck.
 
 Step 3 is what stops the white flash when you click between pages. In Tampermonkey's default mode, the script isn't injected with the page: Tampermonkey fetches it from its background worker after the page starts loading, so on a fast site the browser paints the page white before the script gets to run ([Tampermonkey's docs](https://www.tampermonkey.net/documentation.php?locale=en&q=content_script_api) say that mode has no real `document-start`). The Dynamic mode injects the script itself, before anything paints.
 
